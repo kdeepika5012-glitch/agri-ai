@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AgriBot AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #d9f7d9, #f5fff5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+
+        .header {
+            background: linear-gradient(135deg, #238636, #42a85f);
+            color: white;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Chat area */
+
+        .chat-box {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #f7faf7;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 18px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 13px 17px;
+            border-radius: 16px;
+            line-height: 1.5;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .bot .bubble {
+            background: #e5f5e7;
+            color: #183b1d;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user .bubble {
+            background: #238636;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Welcome */
+
+        .welcome {
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .welcome h2 {
+            color: #238636;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Suggestions */
+
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .suggestion {
+            border: 1px solid #9bd0a3;
+            background: white;
+            color: #238636;
+            padding: 9px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .suggestion:hover {
+            background: #238636;
+            color: white;
+        }
+
+        /* Typing */
+
+        .typing {
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        .typing .bubble {
+            background: #e5f5e7;
+            padding: 12px 17px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #238636;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: blink 1.2s infinite;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 80%, 100% {
+                opacity: 0.3;
+            }
+
+            40% {
+                opacity: 1;
+            }
+        }
+
+        /* Input */
+
+        .input-area {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            padding: 13px 18px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        #messageInput:focus {
+            border-color: #238636;
+        }
+
+        #sendButton {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: #238636;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #sendButton:hover {
+            transform: scale(1.05);
+            background: #1b6d2b;
+        }
+
+        #sendButton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 0;
+            }
+
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .header-text h1 {
+                font-size: 20px;
+            }
+
+            .chat-box {
+                padding: 15px;
+            }
+
+            .bubble {
+                max-width: 85%;
+            }
+
+            .suggestions {
+                justify-content: flex-start;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <div class="logo">
+                🌾
+            </div>
+
+            <div class="header-text">
+
+                <h1>AgriBot AI</h1>
+
+                <p>
+                    Your Smart Agriculture Assistant
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Chat -->
+
+        <div class="chat-box" id="chatBox">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">
+                    🌱
+                </div>
+
+                <h2>
+                    Welcome to AgriBot AI
+                </h2>
+
+                <p>
+                    Ask me anything about farming, crops,
+                    soil, irrigation, fertilizers, pests,
+                    plant diseases and more.
+                </p>
+
+
+                <div class="suggestions">
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('How often should I water tomato plants?')">
+                        🍅 Tomato watering
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('What fertilizer is good for rice cultivation?')">
+                        🌾 Rice fertilizer
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('How can I control pests in my vegetable garden?')">
+                        🐛 Pest control
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('What are the benefits of organic farming?')">
+                        🌱 Organic farming
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Typing -->
+
+            <div class="message bot typing" id="typing">
+
+                <div class="bubble">
+
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Input -->
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Ask your agriculture question..."
+                autocomplete="off"
+            >
+
+            <button id="sendButton">
+                ➤
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const chatBox =
+            document.getElementById("chatBox");
+
+        const messageInput =
+            document.getElementById("messageInput");
+
+        const sendButton =
+            document.getElementById("sendButton");
+
+        const typing =
+            document.getElementById("typing");
+
+        const welcome =
+            document.getElementById("welcome");
+
+
+        // Add message
+
+        function addMessage(text, sender) {
+
+            const message =
+                document.createElement("div");
+
+            message.className =
+                "message " + sender;
+
+
+            const bubble =
+                document.createElement("div");
+
+            bubble.className = "bubble";
+
+            bubble.textContent = text;
+
+
+            message.appendChild(bubble);
+
+            chatBox.insertBefore(
+                message,
+                typing
+            );
+
+            chatBox.scrollTop =
+                chatBox.scrollHeight;
+        }
+
+
+        // Suggestion button
+
+        function useSuggestion(text) {
+
+            messageInput.value = text;
+
+            sendMessage();
+        }
+
+
+        // Send message
+
+        async function sendMessage() {
+
+            const message =
+                messageInput.value.trim();
+
+
+            if (!message) {
+                return;
+            }
+
+
+            // Hide welcome
+
+            if (welcome) {
+                welcome.style.display = "none";
+            }
+
+
+            // Show user message
+
+            addMessage(
+                message,
+                "user"
+            );
+
+
+            // Clear input
+
+            messageInput.value = "";
+
+
+            // Disable button
+
+            sendButton.disabled = true;
+
+
+            // Show typing
+
+            typing.style.display = "flex";
+
+            chatBox.scrollTop =
+                chatBox.scrollHeight;
+
+
+            try {
+
+                const response =
+                    await fetch("/chat", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            message: message
+                        })
+
+                    });
+
+
+                const data =
+                    await response.json();
+
+
+                // Hide typing
+
+                typing.style.display = "none";
+
+
+                if (data.reply) {
+
+                    addMessage(
+                        data.reply,
+                        "bot"
+                    );
+
+                } else {
+
+                    addMessage(
+                        "Sorry, I could not understand your question.",
+                        "bot"
+                    );
+                }
+
+
+            } catch (error) {
+
+                console.error(error);
+
+
+                typing.style.display = "none";
+
+
+                addMessage(
+                    "Unable to connect to the server. Please try again.",
+                    "bot"
+                );
+
+            }
+
+
+            sendButton.disabled = false;
+
+            messageInput.focus();
+        }
+
+
+        // Send button click
+
+        sendButton.addEventListener(
+            "click",
+            sendMessage
+        );
+
+
+        // Enter key
+
+        messageInput.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    sendMessage();
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
